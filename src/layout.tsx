@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { ViewTransition, type ReactNode } from 'react'
 import { cn } from '@/lib/utils.ts'
 
 type NavItem = {
@@ -37,9 +37,11 @@ export function Layout(props: { children: ReactNode; pathname: string }) {
         </div>
       </header>
 
-      <main className="px-4 py-10 sm:px-6 sm:py-14">
-        <div className="mx-auto w-full max-w-5xl">{props.children}</div>
-      </main>
+      <ViewTransition default="none" update="auto">
+        <main className="px-4 py-10 sm:px-6 sm:py-14">
+          <div className="mx-auto w-full max-w-5xl">{props.children}</div>
+        </main>
+      </ViewTransition>
     </div>
   )
 }
