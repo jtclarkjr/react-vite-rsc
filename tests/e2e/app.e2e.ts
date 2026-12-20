@@ -65,13 +65,19 @@ test('renders home HTML and hydrates the starter state without browser errors', 
   await expect(page.locator('dd').first()).toHaveText('Hello from your React RSC starter.')
 })
 
-test('navigates through Flight, back, and a dotted blog slug without replacing the document', async ({
+test('crossfades through Flight, goes back, and visits a dotted slug in the same document', async ({
   page
 }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
   await openHydratedHome(page)
   const documentId = randomUUID()
   await page.evaluate((id) => {
     document.documentElement.dataset.e2eDocument = id
+    document.addEventListener('animationend', ({ pseudoElement, elapsedTime }) => {
+      if (pseudoElement.startsWith('::view-transition-new') && elapsedTime > 0) {
+        document.documentElement.dataset.e2eTransition = 'finished'
+      }
+    })
   }, documentId)
 
   const aboutFlight = page.waitForResponse((response) => {
@@ -82,6 +88,7 @@ test('navigates through Flight, back, and a dotted blog slug without replacing t
   expect(response.status()).toBe(200)
   expect(response.headers()['cache-control']).toContain('no-store')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Included by default.')
+  await expect(page.locator('html')).toHaveAttribute('data-e2e-transition', 'finished')
   await page.goBack()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'Minimal React RSC boilerplate for Vite Plus.'
